@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EyeGuard AI — Eye Strain Monitor</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+        
+         :root {
+            --bg: #0a0e1a;
+            --bg2: #111827;
+            --bg3: #1a2235;
+            --bg4: #1f2d45;
+            --border: #2a3a52;
+            --border2: #3a4f6e;
+            --text: #e8f0fe;
+            --text2: #8fa8c8;
+            --text3: #4d6a8a;
+            --blue: #3b82f6;
+            --blue2: #1d4ed8;
+            --green: #22c55e;
+            --orange: #f97316;
+            --yellow: #eab308;
+            --red: #ef4444;
+            --purple: #a855f7;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden
+        }
+        /* ---- AUTH ---- */
+        
+        #auth-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem
+        }
+        
+        .auth-box {
+            width: 100%;
+            max-width: 420px
+        }
+        
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 2rem
+        }
+        
+        .auth-logo .logo-ring {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem
+        }
+        
+        .auth-logo svg {
+            color: #fff
+        }
+        
+        .auth-logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px
+        }
+        
+        .auth-logo p {
+            color: var(--text2);
+            font-size: .9rem;
+            margin-top: .25rem
+        }
+        
+        .auth-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem
+        }
+        
+        .auth-card h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem
+        }
+        
+        .auth-err {
+            background: rgba(239, 68, 68, .15);
+            border: 1px solid rgba(239, 68, 68, .4);
+            color: #fca5a5;
+            border-radius: 8px;
+            padding: .75rem 1rem;
+            font-size: .85rem;
+            margin-bottom: 1rem
+        }
+        
+        .form-row {
+            margin-bottom: 1rem
+        }
+        
+        .form-row label {
+            display: block;
+            font-size: .82rem;
+            color: var(--text2);
+            margin-bottom: .4rem
+        }
+        
+        .form-row input {
+            width: 100%;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: .65rem 1rem;
+            color: var(--text);
+            font-size: .9rem;
+            outline: none;
+            transition: border .2s
+        }
+        
+        .form-row input:focus {
+            border-color: var(--blue)
+        }
+        
+        .pw-wrap {
+            position: relative
+        }
+        
+        .pw-wrap input {
+            padding-right: 2.5rem
+        }
+        
+        .pw-eye {
+            position: absolute;
+            right: .75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text3);
+            cursor: pointer;
+            padding: 0
+        }
+        
+        .btn-primary {
+            width: 100%;
+            background: var(--blue);
+            border: none;
+            border-radius: 8px;
+            padding: .75rem;
+            color: #fff;
+            font-size: .95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s
+        }
+        
+        .btn-primary:hover {
+            background: var(--blue2)
+        }
+        
+        .auth-toggle {
+            text-align: center;
+            margin-top: 1.25rem;
+            font-size: .85rem;
+            color: var(--text2)
+        }
+        
+        .auth-toggle a {
+            color: var(--blue);
+            cursor: pointer;
+            text-decoration: none
+        }
+        
+        .auth-toggle a:hover {
+            text-decoration: underline
+        }
+        /* ---- APP SHELL ---- */
+        
+        #app-screen {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column
+        }
+        
+        header {
+            background: var(--bg2);
+            border-bottom: 1px solid var(--border);
+            padding: .9rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100
+        }
+        
+        .hdr-left {
+            display: flex;
+            align-items: center;
+            gap: .75rem
+        }
+        
+        .hdr-logo {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            background: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+        
+        .hdr-logo svg {
+            width: 20px;
+            height: 20px;
+            color: #fff
+        }
+        
+        .hdr-title h1 {
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1
+        }
+        
+        .hdr-title p {
+            font-size: .72rem;
+            color: var(--text2);
+            margin-top: 2px
+        }
+        
+        .hdr-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem
+        }
+        
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            font-size: .8rem;
+            color: var(--green);
+            display: none
+        }
+        
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 1.5s infinite
+        }
+        
+        @keyframes pulse {
+            0%,
+            100% {
+                opacity: 1
+            }
+            50% {
+                opacity: .4
+            }
+        }
+        
+        .hdr-user {
+            font-size: .85rem;
+            color: var(--text2)
+        }
+        
+        .hdr-logout {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: .35rem .8rem;
+            color: var(--text2);
+            cursor: pointer;
+            font-size: .8rem;
+            transition: all .2s
+        }
+        
+        .hdr-logout:hover {
+            border-color: var(--border2);
+            color: var(--text)
+        }
+        
+        .shell {
+            display: flex;
+            flex: 1;
+            overflow: hidden
+        }
+        
+        nav {
+            width: 56px;
+            background: var(--bg2);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: .5rem;
+            gap: .25rem;
+            transition: width .3s
+        }
+        
+        nav.expanded {
+            width: 200px
+        }
+        
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: .65rem .75rem;
+            border-radius: 8px;
+            border: none;
+            background: none;
+            color: var(--text2);
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+            overflow: hidden;
+            width: 100%
+        }
+        
+        .nav-btn svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0
+        }
+        
+        .nav-btn span {
+            font-size: .85rem;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity .2s
+        }
+        
+        nav.expanded .nav-btn span {
+            opacity: 1
+        }
+        
+        .nav-btn:hover {
+            background: var(--bg3);
+            color: var(--text)
+        }
+        
+        .nav-btn.active {
+            background: var(--blue);
+            color: #fff
+        }
+        
+        .nav-status {
+            margin-top: auto;
+            padding: .5rem;
+            background: var(--bg3);
+            border-radius: 8px;
+            overflow: hidden;
+            display: none
+        }
+        
+        nav.expanded .nav-status {
+            display: block
+        }
+        
+        .nav-status p {
+            font-size: .7rem;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            margin-bottom: .5rem
+        }
+        
+        .nav-status-val {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            font-size: .82rem;
+            font-weight: 600
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%
+        }
+        
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem
+        }
+        /* ---- TABS ---- */
+        
+        .tab {
+            display: none
+        }
+        
+        .tab.active {
+            display: block
+        }
+        /* ---- LIVE MONITOR ---- */
+        
+        .tab-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem
+        }
+        
+        .tab-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700
+        }
+        
+        .tab-header p {
+            font-size: .82rem;
+            color: var(--text2);
+            margin-top: .2rem
+        }
+        
+        .btn-monitor {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .65rem 1.25rem;
+            border-radius: 9px;
+            border: none;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s
+        }
+        
+        .btn-monitor.start {
+            background: var(--blue);
+            color: #fff
+        }
+        
+        .btn-monitor.start:hover {
+            background: var(--blue2)
+        }
+        
+        .btn-monitor.stop {
+            background: var(--red);
+            color: #fff
+        }
+        
+        .btn-monitor.stop:hover {
+            background: #dc2626
+        }
+        
+        .monitor-grid {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 1.5rem
+        }
+        
+        @media(max-width:900px) {
+            .monitor-grid {
+                grid-template-columns: 1fr
+            }
+        }
+        /* gauge */
+        
+        .gauge-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem
+        }
+        
+        .gauge-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem
+        }
+        
+        .gauge-header span {
+            font-size: .82rem;
+            color: var(--text2)
+        }
+        
+        .strain-badge {
+            font-size: .8rem;
+            font-weight: 700;
+            padding: .25rem .75rem;
+            border-radius: 20px
+        }
+        
+        .strain-bar-track {
+            height: 12px;
+            background: var(--bg3);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: .5rem
+        }
+        
+        .strain-bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width .8s ease, background .5s
+        }
+        
+        .gauge-pct-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: .75rem;
+            color: var(--text3)
+        }
+        
+        .gauge-pct-center {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text)
+        }
+        /* metric cards */
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: .75rem;
+            margin-bottom: 1.25rem
+        }
+        
+        .metric-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem
+        }
+        
+        .metric-card .mc-label {
+            font-size: .72rem;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: .6rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+        
+        .metric-card .mc-val {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1
+        }
+        
+        .metric-card .mc-sub {
+            font-size: .72rem;
+            color: var(--text3);
+            margin-top: .3rem
+        }
+        /* chart card */
+        
+        .chart-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem
+        }
+        
+        .chart-card h3 {
+            font-size: .9rem;
+            font-weight: 600;
+            margin-bottom: .25rem
+        }
+        
+        .chart-legend {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem
+        }
+        
+        .chart-legend span {
+            display: flex;
+            align-items: center;
+            gap: .35rem;
+            font-size: .75rem;
+            color: var(--text2)
+        }
+        
+        .leg-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block
+        }
+        /* webcam panel */
+        
+        .webcam-panel {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem
+        }
+        
+        .webcam-panel h3 {
+            font-size: .9rem;
+            font-weight: 600;
+            margin-bottom: 1rem
+        }
+        
+        .cam-view {
+            position: relative;
+            width: 100%;
+            padding-bottom: 75%;
+            background: #0d1420;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 1rem
+        }
+        
+        .cam-inner {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+        
+        .cam-idle {
+            text-align: center;
+            color: var(--text3)
+        }
+        
+        .cam-idle svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: .5rem;
+            opacity: .4
+        }
+        
+        .cam-idle p {
+            font-size: .8rem
+        }
+        
+        .cam-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none
+        }
+        /* The real video element */
+        
+        #cam-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            border-radius: 10px;
+            transform: scaleX(-1);
+            /* mirror like a selfie */
+        }
+        /* Overlay canvas for AR effects drawn on top of video */
+        
+        #cam-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            pointer-events: none;
+        }
+        
+        .cam-corner {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-color: var(--green);
+            border-style: solid;
+            opacity: .8
+        }
+        
+        .cam-corner.tl {
+            top: 8px;
+            left: 8px;
+            border-width: 2px 0 0 2px;
+            border-radius: 4px 0 0 0
+        }
+        
+        .cam-corner.tr {
+            top: 8px;
+            right: 8px;
+            border-width: 2px 2px 0 0;
+            border-radius: 0 4px 0 0
+        }
+        
+        .cam-corner.bl {
+            bottom: 8px;
+            left: 8px;
+            border-width: 0 0 2px 2px;
+            border-radius: 0 0 0 4px
+        }
+        
+        .cam-corner.br {
+            bottom: 8px;
+            right: 8px;
+            border-width: 0 2px 2px 0;
+            border-radius: 0 0 4px 0
+        }
+        
+        .cam-fps {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, .6);
+            font-size: .7rem;
+            color: var(--green);
+            padding: .2rem .5rem;
+            border-radius: 4px
+        }
+        
+        .cam-rec {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            align-items: center;
+            gap: .35rem;
+            background: rgba(0, 0, 0, .6);
+            font-size: .7rem;
+            color: #f87171;
+            padding: .2rem .5rem;
+            border-radius: 4px
+        }
+        
+        .cam-rec-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ef4444;
+            animation: pulse 1s infinite
+        }
+        /* Camera permission banner */
+        
+        .cam-permission {
+            background: rgba(59, 130, 246, .12);
+            border: 1px solid rgba(59, 130, 246, .35);
+            border-radius: 8px;
+            padding: .65rem .9rem;
+            font-size: .78rem;
+            color: #93c5fd;
+            margin-bottom: .75rem;
+            display: none;
+            display: flex;
+            align-items: center;
+            gap: .5rem
+        }
+        
+        .cam-permission svg {
+            flex-shrink: 0
+        }
+        
+        .cam-denied {
+            background: rgba(239, 68, 68, .1);
+            border: 1px solid rgba(239, 68, 68, .35);
+            border-radius: 8px;
+            padding: .65rem .9rem;
+            font-size: .78rem;
+            color: #fca5a5;
+            margin-bottom: .75rem;
+            display: none
+        }
+        /* recs */
+        
+        .rec-card {
+            border-radius: 12px;
+            border: 1px solid;
+            padding: 1rem;
+            margin-bottom: .75rem;
+            display: flex;
+            gap: .75rem
+        }
+        
+        .rec-card .rc-icon svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            margin-top: 2px
+        }
+        
+        .rec-card .rc-pri {
+            font-size: .72rem;
+            font-weight: 700;
+            padding: .15rem .5rem;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: .35rem
+        }
+        
+        .rec-card .rc-msg {
+            font-size: .85rem;
+            font-weight: 600;
+            margin-bottom: .25rem
+        }
+        
+        .rec-card .rc-act {
+            font-size: .78rem;
+            opacity: .8
+        }
+        
+        .rec-card.high {
+            background: rgba(239, 68, 68, .08);
+            border-color: rgba(239, 68, 68, .4);
+            color: #fca5a5
+        }
+        
+        .rec-card.medium {
+            background: rgba(234, 179, 8, .08);
+            border-color: rgba(234, 179, 8, .4);
+            color: #fde68a
+        }
+        
+        .rec-card.low {
+            background: rgba(59, 130, 246, .08);
+            border-color: rgba(59, 130, 246, .4);
+            color: #bfdbfe
+        }
+        
+        .rec-pri-high {
+            background: rgba(239, 68, 68, .3);
+            color: #fca5a5
+        }
+        
+        .rec-pri-med {
+            background: rgba(234, 179, 8, .3);
+            color: #fde68a
+        }
+        
+        .rec-pri-low {
+            background: rgba(59, 130, 246, .3);
+            color: #bfdbfe
+        }
+        
+        .rec-healthy {
+            background: rgba(34, 197, 94, .08);
+            border: 1px solid rgba(34, 197, 94, .3);
+            border-radius: 12px;
+            padding: 1.25rem;
+            text-align: center;
+            color: var(--green)
+        }
+        
+        .rec-healthy svg {
+            width: 32px;
+            height: 32px;
+            margin: 0 auto .5rem;
+            display: block
+        }
+        
+        .tips-section {
+            margin-top: 1.5rem
+        }
+        
+        .tips-section h3 {
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--text3);
+            margin-bottom: .75rem
+        }
+        
+        .tip-card {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: .75rem 1rem;
+            margin-bottom: .5rem
+        }
+        
+        .tip-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+        
+        .tip-icon svg {
+            width: 16px;
+            height: 16px;
+            color: #fff
+        }
+        
+        .tip-text {
+            font-size: .82rem;
+            color: var(--text2)
+        }
+        /* ---- ANALYTICS ---- */
+        
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: .75rem;
+            margin-bottom: 1.5rem
+        }
+        
+        .stat-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.1rem
+        }
+        
+        .stat-card .sc-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: .75rem
+        }
+        
+        .stat-card .sc-icon svg {
+            width: 20px;
+            height: 20px;
+            color: #fff
+        }
+        
+        .stat-card .sc-label {
+            font-size: .78rem;
+            color: var(--text2);
+            margin-bottom: .25rem
+        }
+        
+        .stat-card .sc-val {
+            font-size: 1.5rem;
+            font-weight: 700
+        }
+        
+        .scale-card {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem
+        }
+        
+        .scale-card h3 {
+            font-size: .9rem;
+            font-weight: 600;
+            margin-bottom: 1rem
+        }
+        
+        .scale-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: .75rem
+        }
+        
+        @media(min-width:600px) {
+            .scale-items {
+                grid-template-columns: repeat(4, 1fr)
+            }
+        }
+        
+        .scale-item {
+            display: flex;
+            align-items: center;
+            gap: .5rem
+        }
+        
+        .scale-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%
+        }
+        
+        .scale-item .si-label {
+            font-size: .85rem;
+            font-weight: 600
+        }
+        
+        .scale-item .si-range {
+            font-size: .75rem;
+            color: var(--text3)
+        }
+        /* ---- SETTINGS ---- */
+        
+        .settings-wrap {
+            max-width: 640px
+        }
+        
+        .settings-section {
+            background: var(--bg2);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem
+        }
+        
+        .settings-section .ss-head {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            margin-bottom: 1rem;
+            padding-bottom: .75rem;
+            border-bottom: 1px solid var(--border)
+        }
+        
+        .settings-section .ss-head svg {
+            width: 18px;
+            height: 18px
+        }
+        
+        .settings-section .ss-head span {
+            font-size: .78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: var(--text2)
+        }
+        
+        .setting-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            padding: .85rem 0;
+            border-bottom: 1px solid var(--border)
+        }
+        
+        .setting-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0
+        }
+        
+        .sr-text .sr-label {
+            font-size: .9rem;
+            font-weight: 500
+        }
+        
+        .sr-text .sr-desc {
+            font-size: .78rem;
+            color: var(--text3);
+            margin-top: .2rem
+        }
+        
+        .toggle {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            flex-shrink: 0
+        }
+        
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute
+        }
+        
+        .toggle-track {
+            position: absolute;
+            inset: 0;
+            background: var(--bg3);
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background .25s;
+            border: 1px solid var(--border)
+        }
+        
+        .toggle input:checked+.toggle-track {
+            background: var(--blue);
+            border-color: var(--blue)
+        }
+        
+        .toggle-thumb {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform .25s;
+            pointer-events: none
+        }
+        
+        .toggle input:checked~.toggle-thumb {
+            transform: translateX(22px)
+        }
+        
+        select.setting-select {
+            background: var(--bg3);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            padding: .4rem .75rem;
+            font-size: .85rem;
+            outline: none;
+            cursor: pointer
+        }
+        
+        .range-wrap {
+            display: flex;
+            align-items: center;
+            gap: .75rem
+        }
+        
+        input[type=range].setting-range {
+            width: 120px;
+            accent-color: var(--blue)
+        }
+        
+        .range-val {
+            font-size: .85rem;
+            font-weight: 600;
+            min-width: 36px;
+            text-align: right
+        }
+        
+        .btn-save {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .65rem 1.4rem;
+            background: var(--blue);
+            border: none;
+            border-radius: 9px;
+            color: #fff;
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s
+        }
+        
+        .btn-save:hover {
+            background: var(--blue2)
+        }
+        
+        .btn-save.saved {
+            background: var(--green)
+        }
+        /* idle state */
+        
+        .idle-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text3)
+        }
+        
+        .idle-state svg {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 1rem;
+            opacity: .3;
+            display: block
+        }
+        
+        .idle-state p {
+            font-size: .95rem
+        }
+        
+        .idle-state strong {
+            color: var(--text2)
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============ AUTH SCREEN ============ -->
+    <div id="auth-screen">
+        <div class="auth-box">
+            <div class="auth-logo">
+                <div class="logo-ring">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="36" height="36"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>
+                </div>
+                <h1>EyeGuard AI</h1>
+                <p>AI-powered eye strain monitoring</p>
+            </div>
+            <div class="auth-card">
+                <h2 id="auth-title">Sign In</h2>
+                <div class="auth-err" id="auth-err" style="display:none"></div>
+                <div class="form-row">
+                    <label>Username</label>
+                    <input id="inp-user" type="text" placeholder="Enter username" autocomplete="username">
+                </div>
+                <div class="form-row" id="row-email" style="display:none">
+                    <label>Email</label>
+                    <input id="inp-email" type="email" placeholder="Enter email">
+                </div>
+                <div class="form-row">
+                    <label>Password</label>
+                    <div class="pw-wrap">
+                        <input id="inp-pass" type="password" placeholder="Enter password" autocomplete="current-password">
+                        <button class="pw-eye" onclick="togglePw()" type="button">
+                            <svg id="pw-icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                            <svg id="pw-icon-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="display:none"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="doAuth()">Sign In</button>
+                <div class="auth-toggle">
+                    Don't have an account? <a id="auth-switch" onclick="toggleMode()">Register</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ APP SCREEN ============ -->
+    <div id="app-screen" style="display:none;flex-direction:column">
+
+        <header>
+            <div class="hdr-left">
+                <div class="hdr-logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>
+                </div>
+                <div class="hdr-title">
+                    <h1>EyeGuard AI</h1>
+                    <p>AI-Powered Wellness</p>
+                </div>
+            </div>
+            <div class="hdr-right">
+                <div class="live-badge" id="live-badge">
+                    <div class="live-dot"></div>
+                    <span>Monitoring Active</span>
+                </div>
+                <span class="hdr-user" id="hdr-user"></span>
+                <button class="hdr-logout" onclick="doLogout()">Logout</button>
+            </div>
+        </header>
+
+        <div class="shell">
+            <nav id="sidebar" onmouseenter="this.classList.add('expanded')" onmouseleave="this.classList.remove('expanded')">
+                <button class="nav-btn active" onclick="switchTab('monitor',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>
+                    <span>Live Monitor</span>
+                </button>
+                <button class="nav-btn" onclick="switchTab('analytics',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    <span>Analytics</span>
+                </button>
+                <button class="nav-btn" onclick="switchTab('settings',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <span>Settings</span>
+                </button>
+                <div class="nav-status" id="nav-status" style="display:none">
+                    <p>Current Status</p>
+                    <div class="nav-status-val">
+                        <div class="status-dot" id="nav-dot" style="background:var(--green)"></div>
+                        <span id="nav-strain-label">Low Strain</span>
+                    </div>
+                    <div style="font-size:.7rem;color:var(--text3);margin-top:.3rem">EAR: <span id="nav-ear">0.312</span></div>
+                </div>
+            </nav>
+
+            <main>
+
+                <!-- ============ MONITOR TAB ============ -->
+                <div class="tab active" id="tab-monitor">
+                    <div class="tab-header">
+                        <div>
+                            <h2>Live Monitor</h2>
+                            <p>Real-time eye strain analysis</p>
+                        </div>
+                        <button class="btn-monitor start" id="monitor-btn" onclick="toggleMonitor()">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            Start Monitoring
+                        </button>
+                    </div>
+
+                    <div class="monitor-grid">
+                        <div>
+                            <!-- Gauge -->
+                            <div class="gauge-card">
+                                <div class="gauge-header">
+                                    <span>Strain Level</span>
+                                    <span class="strain-badge" id="strain-badge" style="background:rgba(34,197,94,.2);color:var(--green)">Low</span>
+                                </div>
+                                <div class="strain-bar-track">
+                                    <div class="strain-bar-fill" id="strain-bar" style="width:8%;background:var(--green)"></div>
+                                </div>
+                                <div class="gauge-pct-row">
+                                    <span>0%</span>
+                                    <span class="gauge-pct-center" id="strain-pct">8%</span>
+                                    <span>100%</span>
+                                </div>
+                            </div>
+
+                            <!-- Metrics -->
+                            <div class="metrics-grid">
+                                <div class="metric-card">
+                                    <div class="mc-label">Eye Aspect Ratio
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>
+                                    </div>
+                                    <div class="mc-val" id="mc-ear" style="color:var(--blue)">—</div>
+                                    <div class="mc-sub">Normal: 0.25–0.35</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="mc-label">Blink Rate
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" width="14" height="14"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                                    </div>
+                                    <div class="mc-val" id="mc-blink" style="color:var(--green)">— <span style="font-size:.8rem;font-weight:400">bpm</span></div>
+                                    <div class="mc-sub">Normal: 12–20</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="mc-label">PERCLOS
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2" width="14" height="14"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                                    </div>
+                                    <div class="mc-val" id="mc-perclos" style="color:var(--yellow)">— <span style="font-size:.8rem;font-weight:400">%</span></div>
+                                    <div class="mc-sub">&gt;20% = fatigue</div>
+                                </div>
+                                <div class="metric-card">
+                                    <div class="mc-label">Blink Count
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2" width="14" height="14"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>
+                                    </div>
+                                    <div class="mc-val" id="mc-bcount" style="color:var(--purple)">—</div>
+                                    <div class="mc-sub">This session</div>
+                                </div>
+                            </div>
+
+                            <!-- Chart -->
+                            <div class="chart-card">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+                                    <h3>Real-time Trend</h3>
+                                    <div class="chart-legend">
+                                        <span><span class="leg-dot" style="background:#f97316"></span> Strain</span>
+                                        <span><span class="leg-dot" style="background:#3b82f6"></span> EAR</span>
+                                    </div>
+                                </div>
+                                <div style="position:relative;height:160px">
+                                    <canvas id="live-chart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Idle -->
+                            <div class="idle-state" id="idle-msg">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>
+                                <p>Press <strong>Start Monitoring</strong> to begin analysis</p>
+                            </div>
+                        </div>
+
+                        <!-- Right col: webcam + recs -->
+                        <div>
+                            <div class="webcam-panel" style="margin-bottom:1.25rem">
+                                <h3>Camera Feed</h3>
+
+                                <!-- Permission / error banners -->
+                                <div class="cam-permission" id="cam-permission-msg" style="display:none">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="2" y="7" width="20" height="15" rx="2"/><circle cx="12" cy="14" r="3"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>                                    Requesting camera access… please allow in your browser.
+                                </div>
+                                <div class="cam-denied" id="cam-denied-msg">
+                                    Camera access was denied or unavailable. Using simulated demo data instead.
+                                </div>
+
+                                <div class="cam-view">
+                                    <!-- Real camera video -->
+                                    <video id="cam-video" autoplay playsinline muted></video>
+
+                                    <!-- Overlay canvas for AR scan-line effects -->
+                                    <canvas id="cam-canvas" width="320" height="240"></canvas>
+
+                                    <!-- Idle placeholder (shown when not monitoring) -->
+                                    <div class="cam-inner">
+                                        <div class="cam-idle" id="cam-idle">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="15" rx="2"/><circle cx="12" cy="14" r="3"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                            <p>Camera inactive</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- AR overlay (corners, fps badge, rec) -->
+                                    <div class="cam-overlay" id="cam-overlay" style="display:none">
+                                        <div class="cam-corner tl"></div>
+                                        <div class="cam-corner tr"></div>
+                                        <div class="cam-corner bl"></div>
+                                        <div class="cam-corner br"></div>
+                                        <div class="cam-fps" id="cam-fps">— FPS</div>
+                                        <div class="cam-rec">
+                                            <div class="cam-rec-dot"></div> LIVE</div>
+                                    </div>
+                                </div>
+
+                                <div style="font-size:.75rem;color:var(--text3);text-align:center">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12" style="vertical-align:-1px;margin-right:3px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>                                    Local processing only — no data leaves your device
+                                </div>
+                            </div>
+
+                            <!-- Recommendations -->
+                            <div>
+                                <h2 style="font-size:1rem;font-weight:700;margin-bottom:.25rem">Recommendations</h2>
+                                <p style="font-size:.8rem;color:var(--text2);margin-bottom:1rem">Personalized eye health advice</p>
+                                <div id="recs-container">
+                                    <div class="rec-healthy">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>
+                                        <p style="font-weight:600">Your eyes look healthy!</p>
+                                        <p style="font-size:.8rem;opacity:.8;margin-top:.2rem">No immediate action required.</p>
+                                    </div>
+                                </div>
+                                <div class="tips-section">
+                                    <h3>Wellness Tips</h3>
+                                    <div class="tip-card">
+                                        <div class="tip-icon" style="background:#1d4ed8">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>
+                                        </div>
+                                        <span class="tip-text">Follow the 20-20-20 rule: every 20 min, look 20 ft away for 20 sec.</span>
+                                    </div>
+                                    <div class="tip-card">
+                                        <div class="tip-icon" style="background:#15803d">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                                        </div>
+                                        <span class="tip-text">Take short breaks. Stand up and stretch every 45 minutes.</span>
+                                    </div>
+                                    <div class="tip-card">
+                                        <div class="tip-icon" style="background:#a16207">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                        </div>
+                                        <span class="tip-text">Adjust screen brightness to match your ambient lighting.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ ANALYTICS TAB ============ -->
+                <div class="tab" id="tab-analytics">
+                    <div class="tab-header">
+                        <div>
+                            <h2>Analytics</h2>
+                            <p>Track your eye health over time</p>
+                        </div>
+                    </div>
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <div class="sc-icon" style="background:#1d4ed8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+                            <div class="sc-label">Session Frames</div>
+                            <div class="sc-val" id="an-frames">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="sc-icon" style="background:#c2410c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg></div>
+                            <div class="sc-label">Avg Session Strain</div>
+                            <div class="sc-val" id="an-avgstrain">—</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="sc-icon" style="background:#15803d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                            <div class="sc-label">Today's Sessions</div>
+                            <div class="sc-val" id="an-sessions">3</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="sc-icon" style="background:#6d28d9"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+                            <div class="sc-label">Screen Time</div>
+                            <div class="sc-val">142 <span style="font-size:.85rem;font-weight:400;color:var(--text2)">min</span></div>
+                        </div>
+                    </div>
+                    <div class="chart-card" style="margin-bottom:1.25rem">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+                            <h3>7-Day Strain Trend</h3>
+                        </div>
+                        <div style="position:relative;height:220px">
+                            <canvas id="week-chart"></canvas>
+                        </div>
+                    </div>
+                    <div class="scale-card">
+                        <h3>Strain Level Reference</h3>
+                        <div class="scale-items">
+                            <div class="scale-item">
+                                <div class="scale-dot" style="background:var(--green)"></div>
+                                <div>
+                                    <div class="si-label">Low</div>
+                                    <div class="si-range">0–30%</div>
+                                </div>
+                            </div>
+                            <div class="scale-item">
+                                <div class="scale-dot" style="background:var(--yellow)"></div>
+                                <div>
+                                    <div class="si-label">Medium</div>
+                                    <div class="si-range">30–60%</div>
+                                </div>
+                            </div>
+                            <div class="scale-item">
+                                <div class="scale-dot" style="background:var(--orange)"></div>
+                                <div>
+                                    <div class="si-label">High</div>
+                                    <div class="si-range">60–80%</div>
+                                </div>
+                            </div>
+                            <div class="scale-item">
+                                <div class="scale-dot" style="background:var(--red)"></div>
+                                <div>
+                                    <div class="si-label">Critical</div>
+                                    <div class="si-range">80–100%</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============ SETTINGS TAB ============ -->
+                <div class="tab" id="tab-settings">
+                    <div class="tab-header">
+                        <div>
+                            <h2>Settings</h2>
+                            <p>Customize your monitoring preferences</p>
+                        </div>
+                    </div>
+                    <div class="settings-wrap">
+                        <div class="settings-section">
+                            <div class="ss-head">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2" width="18" height="18"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                                <span>Notifications</span>
+                            </div>
+                            <div class="setting-row">
+                                <div class="sr-text">
+                                    <div class="sr-label">Enable Notifications</div>
+                                    <div class="sr-desc">Receive alerts when eye strain is detected.</div>
+                                </div>
+                                <label class="toggle"><input type="checkbox" id="set-notif" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <div class="ss-head">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                <span>Break Settings</span>
+                            </div>
+                            <div class="setting-row">
+                                <div class="sr-text">
+                                    <div class="sr-label">Break Interval</div>
+                                    <div class="sr-desc">How often to suggest breaks (minutes).</div>
+                                </div>
+                                <select class="setting-select" id="set-interval">
+                                    <option value="10">10 min</option>
+                                    <option value="15">15 min</option>
+                                    <option value="20" selected>20 min</option>
+                                    <option value="25">25 min</option>
+                                    <option value="30">30 min</option>
+                                    <option value="45">45 min</option>
+                                    <option value="60">60 min</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <div class="ss-head">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2" width="18" height="18"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                <span>Detection</span>
+                            </div>
+                            <div class="setting-row">
+                                <div class="sr-text">
+                                    <div class="sr-label">Alert Threshold</div>
+                                    <div class="sr-desc" id="threshold-desc">Trigger alerts when strain exceeds 60%.</div>
+                                </div>
+                                <div class="range-wrap">
+                                    <input type="range" class="setting-range" id="set-threshold" min="30" max="90" step="10" value="60" oninput="updateThreshold(this.value)">
+                                    <span class="range-val" id="threshold-val">60%</span>
+                                </div>
+                            </div>
+                            <div class="setting-row">
+                                <div class="sr-text">
+                                    <div class="sr-label">Dark Mode UI</div>
+                                    <div class="sr-desc">Switch between dark and light interface.</div>
+                                </div>
+                                <label class="toggle"><input type="checkbox" id="set-dark" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+                            </div>
+                            <div class="setting-row">
+                                <div class="sr-text">
+                                    <div class="sr-label">Demo Mode</div>
+                                    <div class="sr-desc">Use simulated data when no camera is available.</div>
+                                </div>
+                                <label class="toggle"><input type="checkbox" id="set-demo" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+                            </div>
+                        </div>
+                        <button class="btn-save" id="save-btn" onclick="saveSettings()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                            Save Settings
+                        </button>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // ===== STATE =====
+        let isRegister = false;
+        let currentUser = null;
+        let isMonitoring = false;
+        let monitorInterval = null;
+        let frameCount = 0;
+        let blinkCount = 0;
+        let strainHistory = [];
+        let earHistory = [];
+        let liveChart = null;
+        let weekChart = null;
+
+        // Camera state
+        let cameraStream = null; // MediaStream from real camera
+        let usingRealCamera = false; // true = real cam, false = demo sim
+        let overlayCtx = null; // 2D context for the overlay canvas
+        let fpsFrames = 0;
+        let lastFpsTime = Date.now();
+        let rafId = null; // requestAnimationFrame id for scan-line overlay
+
+        // ===== AR OVERLAY (drawn on top of live video) =====
+        function drawOverlay(ctx, w, h, ear, strain) {
+            ctx.clearRect(0, 0, w, h);
+
+            // Animated scan line
+            const scanY = (Date.now() % 3000) / 3000 * h;
+            const grd = ctx.createLinearGradient(0, scanY - 20, 0, scanY + 20);
+            grd.addColorStop(0, 'rgba(59,130,246,0)');
+            grd.addColorStop(0.5, 'rgba(59,130,246,0.18)');
+            grd.addColorStop(1, 'rgba(59,130,246,0)');
+            ctx.fillStyle = grd;
+            ctx.fillRect(0, scanY - 20, w, 40);
+
+            // EAR readout in top-left
+            const strainColor = strain < 0.3 ? '#22c55e' : strain < 0.6 ? '#eab308' : '#ef4444';
+            ctx.font = 'bold 11px monospace';
+            ctx.fillStyle = 'rgba(0,0,0,0.55)';
+            ctx.fillRect(8, 8, 110, 20);
+            ctx.fillStyle = strainColor;
+            ctx.fillText('EAR: ' + ear.toFixed(3) + '  strain: ' + Math.round(strain * 100) + '%', 12, 22);
+
+            // Simulated face bounding box (center area)
+            const bx = w * 0.2,
+                by = h * 0.08,
+                bw = w * 0.6,
+                bh = h * 0.82;
+            ctx.strokeStyle = strainColor;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([6, 4]);
+            ctx.strokeRect(bx, by, bw, bh);
+            ctx.setLineDash([]);
+
+            // Label
+            ctx.fillStyle = strainColor;
+            ctx.font = '10px monospace';
+            ctx.fillText('FACE_01 · 96.1%', bx + 4, by - 4);
+        }
+
+        // ===== SIMULATED FACE (demo mode — no camera) =====
+        function drawSimFace(ctx, w, h, ear, strain) {
+            ctx.clearRect(0, 0, w, h);
+
+            const grd = ctx.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 1.5);
+            grd.addColorStop(0, '#1a2640');
+            grd.addColorStop(1, '#0d1420');
+            ctx.fillStyle = grd;
+            ctx.fillRect(0, 0, w, h);
+
+            // grid
+            ctx.strokeStyle = 'rgba(59,130,246,0.08)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += 30) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+                ctx.stroke();
+            }
+            for (let y = 0; y < h; y += 30) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+
+            const cx = w / 2,
+                cy = h / 2 - 10;
+            const fw = w * 0.38,
+                fh = h * 0.52;
+
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, fw, fh, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#f5c5a0';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(59,130,246,0.6)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            for (let i = 0; i < 80; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const r = Math.random();
+                ctx.beginPath();
+                ctx.arc(cx + Math.cos(a) * fw * r, cy + Math.sin(a) * fh * r, 1, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(59,130,246,0.3)';
+                ctx.fill();
+            }
+
+            function drawEye(ex, ey, open) {
+                const ew = 28,
+                    eh = open * 14;
+                ctx.beginPath();
+                ctx.ellipse(ex, ey, ew, Math.max(eh, 1.5), 0, 0, Math.PI * 2);
+                ctx.fillStyle = '#fff';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(59,130,246,0.8)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                if (open > 0.2) {
+                    const ir = Math.min(ew * 0.55, eh * 0.9);
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, ir, 0, Math.PI * 2);
+                    ctx.fillStyle = '#3b6ea0';
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(ex, ey, ir * 0.45, 0, Math.PI * 2);
+                    ctx.fillStyle = '#0d1018';
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(ex - ir * 0.25, ey - ir * 0.25, ir * 0.18, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                    ctx.fill();
+                }
+                const sc = strain < 0.3 ? '#22c55e' : strain < 0.6 ? '#eab308' : '#ef4444';
+                ctx.strokeStyle = sc;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.ellipse(ex, ey, ew + 3, Math.max(eh + 3, 3), 0, 0, Math.PI * 2);
+                ctx.stroke();
+                [
+                    [ex - ew, ey],
+                    [ex + ew, ey],
+                    [ex - ew / 2, ey - eh],
+                    [ex + ew / 2, ey - eh],
+                    [ex - ew / 2, ey + eh],
+                    [ex + ew / 2, ey + eh]
+                ].forEach(([lx, ly]) => {
+                    ctx.beginPath();
+                    ctx.arc(lx, ly, 2.5, 0, Math.PI * 2);
+                    ctx.fillStyle = sc;
+                    ctx.fill();
+                });
+            }
+
+            const eyeOpen = Math.max(0.1, ear / 0.35);
+            drawEye(cx - fw * 0.3, cy - 10, eyeOpen);
+            drawEye(cx + fw * 0.3, cy - 10, eyeOpen);
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy + 5);
+            ctx.lineTo(cx - 8, cy + 30);
+            ctx.lineTo(cx + 8, cy + 30);
+            ctx.strokeStyle = 'rgba(180,140,110,0.6)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(cx - 18, cy + 45);
+            ctx.quadraticCurveTo(cx, cy + 55, cx + 18, cy + 45);
+            ctx.strokeStyle = '#c08060';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            const bx = cx - fw - 5,
+                by = cy - fh - 10,
+                bw = (fw + 5) * 2,
+                bh = (fh + 10) + cy - by;
+            ctx.strokeStyle = 'rgba(34,197,94,0.7)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([6, 4]);
+            ctx.strokeRect(bx, by, bw, bh);
+            ctx.setLineDash([]);
+            ctx.fillStyle = 'rgba(34,197,94,0.85)';
+            ctx.fillRect(bx, by - 20, 110, 18);
+            ctx.fillStyle = '#fff';
+            ctx.font = '10px monospace';
+            ctx.fillText('FACE_01 (SIM) · 94%', bx + 4, by - 6);
+
+            const sc2 = strain < 0.3 ? '#22c55e' : strain < 0.6 ? '#eab308' : '#ef4444';
+            ctx.fillStyle = sc2;
+            ctx.font = 'bold 11px monospace';
+            ctx.fillText('EAR:' + ear.toFixed(3), cx - 25, cy - fh - 20);
+
+            // scan line
+            const sy = (Date.now() % 2000) / 2000 * h;
+            const sg = ctx.createLinearGradient(0, sy - 15, 0, sy + 15);
+            sg.addColorStop(0, 'rgba(59,130,246,0)');
+            sg.addColorStop(0.5, 'rgba(59,130,246,0.12)');
+            sg.addColorStop(1, 'rgba(59,130,246,0)');
+            ctx.fillStyle = sg;
+            ctx.fillRect(0, sy - 15, w, 30);
+        }
+
+        // ===== AUTH =====
+        function togglePw() {
+            const inp = document.getElementById('inp-pass');
+            const isPass = inp.type === 'password';
+            inp.type = isPass ? 'text' : 'password';
+            document.getElementById('pw-icon-hide').style.display = isPass ? 'none' : '';
+            document.getElementById('pw-icon-show').style.display = isPass ? '' : 'none';
+        }
+
+        function toggleMode() {
+            isRegister = !isRegister;
+            document.getElementById('auth-title').textContent = isRegister ? 'Create Account' : 'Sign In';
+            document.getElementById('auth-switch').textContent = isRegister ? 'Sign In' : 'Register';
+            document.querySelector('.auth-toggle').innerHTML = isRegister ?
+                'Already have an account? <a id="auth-switch" onclick="toggleMode()">Sign In</a>' :
+                'Don\'t have an account? <a id="auth-switch" onclick="toggleMode()">Register</a>';
+            document.getElementById('row-email').style.display = isRegister ? '' : 'none';
+            document.querySelector('.btn-primary').textContent = isRegister ? 'Create Account' : 'Sign In';
+            document.getElementById('auth-err').style.display = 'none';
+        }
+
+        function doAuth() {
+            const user = document.getElementById('inp-user').value.trim();
+            const pass = document.getElementById('inp-pass').value;
+            if (!user || !pass) {
+                showErr('Please fill in all fields.');
+                return;
+            }
+            if (pass.length < 4) {
+                showErr('Password must be at least 4 characters.');
+                return;
+            }
+            if (isRegister) {
+                const email = document.getElementById('inp-email').value.trim();
+                if (!email) {
+                    showErr('Email is required.');
+                    return;
+                }
+                setTimeout(() => {
+                    isRegister = false;
+                    toggleMode();
+                    showErr('');
+                    doAutoLogin(user);
+                }, 400);
+                return;
+            }
+            doAutoLogin(user);
+        }
+
+        function doAutoLogin(username) {
+            currentUser = {
+                username,
+                user_id: 'u_' + Math.random().toString(36).slice(2, 8)
+            };
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('app-screen').style.display = 'flex';
+            document.getElementById('hdr-user').textContent = username;
+            initAnalyticsChart();
+        }
+
+        function showErr(msg) {
+            const el = document.getElementById('auth-err');
+            el.textContent = msg;
+            el.style.display = msg ? '' : 'none';
+        }
+
+        document.getElementById('inp-pass').addEventListener('keydown', e => {
+            if (e.key === 'Enter') doAuth();
+        });
+
+        function doLogout() {
+            isMonitoring && stopMonitoring();
+            currentUser = null;
+            document.getElementById('app-screen').style.display = 'none';
+            document.getElementById('auth-screen').style.display = 'flex';
+            document.getElementById('inp-user').value = '';
+            document.getElementById('inp-pass').value = '';
+        }
+
+        // ===== NAV =====
+        function switchTab(name, btn) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        // ===== CAMERA =====
+        async function startCamera() {
+            const permMsg = document.getElementById('cam-permission-msg');
+            const denyMsg = document.getElementById('cam-denied-msg');
+            const video = document.getElementById('cam-video');
+            const canvas = document.getElementById('cam-canvas');
+
+            denyMsg.style.display = 'none';
+            permMsg.style.display = 'flex';
+
+            try {
+                // Request front camera (ideal), fall back to any camera
+                const constraints = {
+                    video: {
+                        facingMode: {
+                            ideal: 'user'
+                        },
+                        width: {
+                            ideal: 640
+                        },
+                        height: {
+                            ideal: 480
+                        }
+                    },
+                    audio: false
+                };
+
+                cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+                video.srcObject = cameraStream;
+                await video.play();
+
+                permMsg.style.display = 'none';
+                video.style.display = 'block';
+                canvas.style.display = 'block'; // show overlay canvas
+                overlayCtx = canvas.getContext('2d');
+
+                usingRealCamera = true;
+
+                // Resize overlay canvas to match video once metadata is ready
+                video.addEventListener('loadedmetadata', () => {
+                    canvas.width = video.videoWidth || 640;
+                    canvas.height = video.videoHeight || 480;
+                }, {
+                    once: true
+                });
+
+            } catch (err) {
+                console.warn('Camera access failed:', err.name, err.message);
+                permMsg.style.display = 'none';
+                denyMsg.style.display = 'block';
+                usingRealCamera = false;
+
+                // Fall back to simulation canvas
+                canvas.width = 320;
+                canvas.height = 240;
+                canvas.style.display = 'block';
+                overlayCtx = canvas.getContext('2d');
+            }
+        }
+
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(t => t.stop());
+                cameraStream = null;
+            }
+            const video = document.getElementById('cam-video');
+            const canvas = document.getElementById('cam-canvas');
+            video.srcObject = null;
+            video.style.display = 'none';
+            canvas.style.display = 'none';
+            if (overlayCtx) overlayCtx.clearRect(0, 0, canvas.width, canvas.height);
+            usingRealCamera = false;
+        }
+
+        // ===== MONITORING LOOP =====
+        function getRandomMetrics(t) {
+            const base = Math.min(0.85, 0.05 + t * 0.003);
+            const noise = (Math.random() - 0.5) * 0.15;
+            const strain = Math.max(0.02, Math.min(0.98, base + noise));
+            const ear = Math.max(0.18, 0.31 - strain * 0.15 + (Math.random() - 0.5) * 0.04);
+            const perclos = Math.max(0, strain * 28 + (Math.random() - 0.5) * 5);
+            const blink = Math.max(4, 16 - strain * 8 + (Math.random() - 0.5) * 3);
+            return {
+                strain,
+                ear,
+                perclos,
+                blink
+            };
+        }
+
+        function getStrainInfo(strain) {
+            if (strain < 0.3) return {
+                label: 'Low',
+                color: '#22c55e',
+                badgeBg: 'rgba(34,197,94,.2)'
+            };
+            if (strain < 0.6) return {
+                label: 'Medium',
+                color: '#eab308',
+                badgeBg: 'rgba(234,179,8,.2)'
+            };
+            if (strain < 0.8) return {
+                label: 'High',
+                color: '#f97316',
+                badgeBg: 'rgba(249,115,22,.2)'
+            };
+            return {
+                label: 'Critical',
+                color: '#ef4444',
+                badgeBg: 'rgba(239,68,68,.2)'
+            };
+        }
+
+        function updateRecs(strain) {
+            const container = document.getElementById('recs-container');
+            if (strain < 0.3) {
+                container.innerHTML = `<div class="rec-healthy">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg>
+                    <p style="font-weight:600">Your eyes look healthy!</p>
+                    <p style="font-size:.8rem;opacity:.8;margin-top:.2rem">No immediate action required.</p>
+                </div>`;
+                return;
+            }
+            const recs = [];
+            if (strain >= 0.6) recs.push({
+                pri: 'high',
+                priLabel: 'HIGH',
+                msg: 'High eye strain detected',
+                act: 'Take an immediate 5-minute break. Look at a distant object.',
+                exercises: ['Palming', 'Eye rotations', 'Blinking exercise']
+            });
+            if (strain >= 0.3) recs.push({
+                pri: 'medium',
+                priLabel: 'MED',
+                msg: 'Reduced blink rate detected',
+                act: 'Blink consciously 10–15 times to remoisten eyes.',
+                exercises: ['Full blinks', 'Slow blinks']
+            });
+            if (strain >= 0.5) recs.push({
+                pri: 'medium',
+                priLabel: 'MED',
+                msg: 'PERCLOS threshold exceeded',
+                act: 'Fatigue indicators rising. Consider reducing screen brightness.',
+                exercises: []
+            });
+
+            container.innerHTML = recs.map(r => `<div class="rec-card ${r.pri}">
+                <div class="rc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+                <div>
+                    <span class="rc-pri rec-pri-${r.pri==='high'?'high':r.pri==='medium'?'med':'low'}">${r.priLabel}</span>
+                    <div class="rc-msg">${r.msg}</div>
+                    <div class="rc-act">${r.act}</div>
+                    ${r.exercises.length ? '<div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.5rem">' + r.exercises.map(e=>`<span style="font-size:.72rem;background:rgba(0,0,0,.2);border-radius:4px;padding:.15rem .45rem">${e}</span>`).join('') + '</div>' : ''}
+                </div>
+            </div>`).join('');
+        }
+
+        async function startMonitoring() {
+            isMonitoring = true;
+            frameCount = 0;
+            blinkCount = 0;
+            strainHistory = [];
+            earHistory = [];
+            fpsFrames = 0;
+            lastFpsTime = Date.now();
+
+            document.getElementById('monitor-btn').className = 'btn-monitor stop';
+            document.getElementById('monitor-btn').innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg> Stop`;
+            document.getElementById('live-badge').style.display = 'flex';
+            document.getElementById('idle-msg').style.display = 'none';
+            document.getElementById('cam-idle').style.display = 'none';
+            document.getElementById('cam-overlay').style.display = 'block';
+
+            // Try to open the real camera
+            await startCamera();
+
+            let t = 0;
+            monitorInterval = setInterval(() => {
+                t++;
+                frameCount++;
+                const m = getRandomMetrics(t);
+                const info = getStrainInfo(m.strain);
+
+                if (Math.random() < m.blink / 1800) blinkCount++;
+
+                strainHistory.push(Math.round(m.strain * 100));
+                earHistory.push(Math.round(m.ear * 100));
+                if (strainHistory.length > 60) { strainHistory.shift(); earHistory.shift(); }
+
+                // Update UI stats
+                document.getElementById('strain-bar').style.width = Math.round(m.strain*100) + '%';
+                document.getElementById('strain-bar').style.background = info.color;
+                document.getElementById('strain-pct').textContent = Math.round(m.strain*100) + '%';
+                document.getElementById('strain-badge').textContent = info.label;
+                document.getElementById('strain-badge').style.background = info.badgeBg;
+                document.getElementById('strain-badge').style.color = info.color;
+
+                document.getElementById('mc-ear').textContent = m.ear.toFixed(3);
+                document.getElementById('mc-ear').style.color = m.ear < 0.25 ? 'var(--red)' : 'var(--blue)';
+                document.getElementById('mc-blink').innerHTML = Math.round(m.blink) + ' <span style="font-size:.8rem;font-weight:400">bpm</span>';
+                document.getElementById('mc-blink').style.color = m.blink < 10 ? 'var(--red)' : 'var(--green)';
+                document.getElementById('mc-perclos').innerHTML = m.perclos.toFixed(1) + ' <span style="font-size:.8rem;font-weight:400">%</span>';
+                document.getElementById('mc-perclos').style.color = m.perclos > 20 ? 'var(--orange)' : 'var(--green)';
+                document.getElementById('mc-bcount').textContent = blinkCount;
+
+                document.getElementById('nav-status').style.display = 'block';
+                document.getElementById('nav-dot').style.background = info.color;
+                document.getElementById('nav-strain-label').textContent = info.label + ' Strain';
+                document.getElementById('nav-ear').textContent = m.ear.toFixed(3);
+
+                document.getElementById('an-frames').textContent = frameCount;
+                document.getElementById('an-avgstrain').textContent = (strainHistory.reduce((a,b)=>a+b,0)/strainHistory.length/100).toFixed(3);
+
+                updateRecs(m.strain);
+                updateLiveChart();
+
+                // FPS counter
+                fpsFrames++;
+                const now = Date.now();
+                if (now - lastFpsTime > 1000) {
+                    document.getElementById('cam-fps').textContent = fpsFrames + ' FPS';
+                    fpsFrames = 0;
+                    lastFpsTime = now;
+                }
+
+                // Draw canvas
+                const canvas = document.getElementById('cam-canvas');
+                if (overlayCtx && canvas.style.display !== 'none') {
+                    if (usingRealCamera) {
+                        // Real camera: just draw the AR overlay on top
+                        drawOverlay(overlayCtx, canvas.width, canvas.height, m.ear, m.strain);
+                    } else {
+                        // Demo mode: draw simulated face
+                        drawSimFace(overlayCtx, canvas.width, canvas.height, m.ear, m.strain);
+                    }
+                }
+            }, 333);
+        }
+
+        function stopMonitoring() {
+            isMonitoring = false;
+            clearInterval(monitorInterval);
+            stopCamera();
+
+            document.getElementById('monitor-btn').className = 'btn-monitor start';
+            document.getElementById('monitor-btn').innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><polygon points="5 3 19 12 5 21 5 3"/></svg> Start Monitoring`;
+            document.getElementById('live-badge').style.display = 'none';
+            document.getElementById('cam-idle').style.display = 'flex';
+            document.getElementById('cam-overlay').style.display = 'none';
+            document.getElementById('cam-denied-msg').style.display = 'none';
+            document.getElementById('an-sessions').textContent = parseInt(document.getElementById('an-sessions').textContent) + 1;
+        }
+
+        function toggleMonitor() {
+            isMonitoring ? stopMonitoring() : startMonitoring();
+        }
+
+        // ===== CHARTS =====
+        function updateLiveChart() {
+            if (!liveChart) {
+                const ctx = document.getElementById('live-chart').getContext('2d');
+                liveChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: strainHistory.map((_,i)=>i),
+                        datasets: [
+                            { label:'Strain %',   data: strainHistory, borderColor:'#f97316', backgroundColor:'rgba(249,115,22,0.1)', fill:true, tension:0.4, pointRadius:0, borderWidth:2 },
+                            { label:'EAR ×100',   data: earHistory,    borderColor:'#3b82f6', backgroundColor:'rgba(59,130,246,0.05)',  fill:true, tension:0.4, pointRadius:0, borderWidth:2 }
+                        ]
+                    },
+                    options: {
+                        responsive:true, maintainAspectRatio:false, animation:false,
+                        plugins:{ legend:{display:false} },
+                        scales:{
+                            x:{ display:false },
+                            y:{ min:0, max:100, grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#4d6a8a', font:{size:10}} }
+                        }
+                    }
+                });
+            } else {
+                liveChart.data.labels = strainHistory.map((_,i)=>i);
+                liveChart.data.datasets[0].data = strainHistory;
+                liveChart.data.datasets[1].data = earHistory;
+                liveChart.update('none');
+            }
+        }
+
+        function initAnalyticsChart() {
+            const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+            const strains = [22, 38, 55, 31, 67, 18, 42];
+            const colors = strains.map(s => s<30?'rgba(34,197,94,0.8)':s<60?'rgba(234,179,8,0.8)':s<80?'rgba(249,115,22,0.8)':'rgba(239,68,68,0.8)');
+            const ctx = document.getElementById('week-chart').getContext('2d');
+            weekChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: days,
+                    datasets:[{ label:'Avg Strain', data:strains, backgroundColor:colors, borderRadius:6, borderSkipped:false }]
+                },
+                options: {
+                    responsive:true, maintainAspectRatio:false,
+                    plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=>`Strain: ${c.raw}%` } } },
+                    scales:{
+                        y:{ min:0, max:100, grid:{color:'rgba(255,255,255,0.05)'}, ticks:{color:'#4d6a8a', callback:(v)=>v+'%'} },
+                        x:{ grid:{display:false}, ticks:{color:'#4d6a8a'} }
+                    }
+                }
+            });
+        }
+
+        // ===== SETTINGS =====
+        function updateThreshold(val) {
+            document.getElementById('threshold-val').textContent = val + '%';
+            document.getElementById('threshold-desc').textContent = `Trigger alerts when strain exceeds ${val}%.`;
+        }
+
+        function saveSettings() {
+            const btn = document.getElementById('save-btn');
+            btn.classList.add('saved');
+            btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="20 6 9 17 4 12"/></svg> Saved!`;
+            setTimeout(() => {
+                btn.classList.remove('saved');
+                btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Settings`;
+            }, 2500);
+        }
+    </script>
+</body>
+
+</html>
